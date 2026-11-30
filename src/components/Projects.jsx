@@ -79,13 +79,6 @@ export default function Projects({ onSelectProject, onHoverProject, onLeaveProje
                 
                 <p className="card-summary">{project.summary}</p>
 
-                {/* Verified Metrics Line */}
-                {project.telemetry && (
-                  <div className="card-metrics-line">
-                    {Object.values(project.telemetry).join('  ·  ')}
-                  </div>
-                )}
-
                 {/* Core Tech Stack */}
                 <div className="card-stack-line">
                   {project.tech.join('  ·  ')}

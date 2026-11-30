@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Navbar from './components/Navbar';
 import TelemetrySidebar from './components/TelemetrySidebar';
 import Hero from './components/Hero';
@@ -11,12 +11,44 @@ import { Check } from 'lucide-react';
 
 export default function App() {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('portfolio-theme') || 'dark';
+    const saved = localStorage.getItem('portfolio-theme');
+    if (!saved || saved === 'dark') {
+      localStorage.setItem('portfolio-theme', 'light');
+      return 'light';
+    }
+    return saved;
   });
 
   const [activeSection, setActiveSection] = useState('about');
   const [copied, setCopied] = useState(false);
   const [inspectedProject, setInspectedProject] = useState(null);
+  const hoverTimeoutRef = useRef(null);
+
+  // Debounced hover handlers to eliminate telemetry flicker between cards
+  const handleHoverProject = (project) => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
+    }
+    setInspectedProject(project);
+  };
+
+  const handleLeaveProject = () => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+    }
+    hoverTimeoutRef.current = setTimeout(() => {
+      setInspectedProject(null);
+    }, 280);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Read current project ID from URL hash (e.g. #/project/3d-scene-reconstruction)
   const [currentProjectId, setCurrentProjectId] = useState(() => {
@@ -139,8 +171,8 @@ export default function App() {
               <Hero onNavigate={navigateToSection} />
               <Projects 
                 onSelectProject={handleSelectProject}
-                onHoverProject={setInspectedProject}
-                onLeaveProject={() => setInspectedProject(null)}
+                onHoverProject={handleHoverProject}
+                onLeaveProject={handleLeaveProject}
               />
               <Experience />
             </main>

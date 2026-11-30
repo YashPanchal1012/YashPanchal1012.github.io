@@ -145,7 +145,7 @@ export default function TelemetrySidebar({
         {/* Clean Project Telemetry Inspector */}
         <div className={`telemetry-hud-card ${inspectedProject ? 'active' : 'idle'}`}>
           {inspectedProject ? (
-            <>
+            <div className="hud-active-wrap" key={inspectedProject.id}>
               <div className="hud-project-name">{inspectedProject.title}</div>
               <div className="telemetry-table">
                 {telemetryRows.map((row) => (
@@ -156,7 +156,7 @@ export default function TelemetrySidebar({
                   </div>
                 ))}
               </div>
-            </>
+            </div>
           ) : (
             <div className="hud-idle-state">
               <span className="hud-idle-label">System Metrics</span>
