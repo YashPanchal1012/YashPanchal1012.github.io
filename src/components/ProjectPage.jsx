@@ -1,250 +1,104 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowLeft, ArrowRight, ExternalLink, FileText, Video, Image as ImageIcon, Layers } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
+import Gallery from './Gallery';
 import { GithubIcon } from './Icons';
-import { portfolioProjects } from '../data/projects';
+import { projects } from '../data/projects';
+import { tidy } from '../text';
 
-export default function ProjectPage({ project, onBack, onSelectProject }) {
-  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
-
-  useEffect(() => {
-    setActiveMediaIndex(0);
-    window.scrollTo(0, 0);
-  }, [project]);
-
-  if (!project) return null;
-
-  // Find index for Next / Previous navigation
-  const currentIndex = portfolioProjects.findIndex((p) => p.id === project.id);
-  const prevProject = currentIndex > 0 ? portfolioProjects[currentIndex - 1] : null;
-  const nextProject = currentIndex < portfolioProjects.length - 1 ? portfolioProjects[currentIndex + 1] : null;
-
-  const mediaList = project.media?.length
-    ? project.media
-    : [
-        {
-          type: project.mediaType || 'image',
-          src: project.preview,
-          poster: project.thumbnail,
-          label: project.title,
-        },
-      ];
-
-  const activeMedia = mediaList[activeMediaIndex] || mediaList[0];
-
-  // Check if there is a document in the media list
-  const docMedia = mediaList.find((m) => m.type === 'document');
+export default function ProjectPage({ project, onBack }) {
+  const index = projects.findIndex((p) => p.id === project.id);
+  const previous = projects[index - 1];
+  const next = projects[index + 1];
+  const { demo, code, docs = [] } = project.links;
+  const hasLinks = Boolean(demo || code || docs.length);
+  const hasResults = Boolean(project.results?.length || project.note);
 
   return (
-    <div className="project-page-view">
-      <div className="container">
-        {/* Breadcrumb / Back Link */}
-        <div className="page-breadcrumb-row">
-          <button 
-            type="button" 
-            className="btn-back"
-            onClick={onBack}
-          >
-            <ArrowLeft size={16} />
-            <span>Back to Projects</span>
-          </button>
+    <article className="project" aria-labelledby="project-title">
+      <a className="back-link" href="#projects" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        All projects
+      </a>
 
-          <span className="breadcrumb-category">
-            {project.categoryLabel}
-          </span>
-        </div>
+      <header className="project-header">
+        {project.context && <p className="project-context">{tidy(project.context)}</p>}
+        <h1 id="project-title">{project.title}</h1>
+        <p className="project-overview">{tidy(project.overview)}</p>
+        <p className="project-tools">{tidy(project.tools.join(' · '))}</p>
 
-        {/* Project Header Banner */}
-        <header className="project-page-header">
-          <h1 className="project-page-title">{project.title}</h1>
-          <p className="project-page-summary">{project.summary}</p>
-
-          <div className="project-page-actions">
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-primary"
-              >
-                <ExternalLink size={15} />
-                <span>Open Live Demo</span>
+        {hasLinks && (
+          <div className="project-links">
+            {demo && (
+              <a className="btn btn-primary" href={demo} target="_blank" rel="noreferrer">
+                Live demo
+                <ArrowUpRight size={15} aria-hidden="true" />
               </a>
             )}
-
-            {project.link && project.link !== '#' && (
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-secondary"
-              >
-                <GithubIcon size={15} />
-                <span>GitHub Repository</span>
+            {code && (
+              <a className="btn" href={code} target="_blank" rel="noreferrer">
+                <GithubIcon size={15} aria-hidden="true" />
+                Code
               </a>
             )}
-
-            {docMedia && (
-              <a
-                href={docMedia.src}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-secondary"
-                title="Open Technical Report PDF in new tab"
-              >
-                <FileText size={15} />
-                <span>Technical Report (PDF)</span>
+            {docs.map((doc) => (
+              <a key={doc.href} className="btn" href={doc.href} target="_blank" rel="noreferrer">
+                <FileText size={15} aria-hidden="true" />
+                {doc.label}
               </a>
-            )}
+            ))}
           </div>
+        )}
+      </header>
 
-          {/* Telemetry Chips Banner */}
-          {project.telemetry && (
-            <div className="telemetry-banner">
-              {Object.entries(project.telemetry).map(([k, v]) => (
-                <div key={k} className="telemetry-banner-card">
-                  <span className="telemetry-banner-label">{k}</span>
-                  <span className="telemetry-banner-value">{v}</span>
-                </div>
+      <Gallery items={project.media} />
+
+      <section className="project-section" aria-labelledby="did-title">
+        <h2 id="did-title">What I did</h2>
+        <ul className="did-list">
+          {project.built.map((item) => (
+            <li key={item}>{tidy(item)}</li>
+          ))}
+        </ul>
+      </section>
+
+      {hasResults && (
+        <section className="project-section" aria-labelledby="results-title">
+          <h2 id="results-title">Results</h2>
+          {project.results?.length > 0 && (
+            <ul className="results">
+              {project.results.map((result) => (
+                <li key={result.label} className="result">
+                  <span className="result-value">{tidy(result.value)}</span>
+                  <span className="result-label">{tidy(result.label)}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-        </header>
-
-        {/* Media Showcase Stage */}
-        <section className="project-media-stage">
-          <div className="stage-viewport">
-            {activeMedia.type === 'video' && (
-              <video
-                key={activeMedia.src}
-                controls
-                autoPlay
-                playsInline
-                poster={activeMedia.poster || project.thumbnail}
-                className="stage-video"
-              >
-                <source src={activeMedia.src} type="video/mp4" />
-                Your browser does not support HTML5 video.
-              </video>
-            )}
-
-            {activeMedia.type === 'image' && (
-              <img
-                key={activeMedia.src}
-                src={activeMedia.src}
-                alt={activeMedia.label || project.title}
-                className={activeMedia.src?.endsWith('.gif') ? 'stage-img-gif' : 'stage-img'}
-              />
-            )}
-
-            {activeMedia.type === 'document' && (
-              <iframe
-                key={activeMedia.src}
-                src={activeMedia.src}
-                title={activeMedia.label || 'Project Document'}
-                className="stage-iframe"
-              />
-            )}
-          </div>
-
-          {/* Media Switcher Strip */}
-          {mediaList.length > 1 && (
-            <div className="stage-switcher-bar">
-              <span className="stage-switcher-label">
-                <Layers size={14} />
-                <span>Views ({mediaList.length}):</span>
-              </span>
-              <div className="stage-switcher-buttons">
-                {mediaList.map((media, idx) => (
-                  <button
-                    key={media.src + idx}
-                    type="button"
-                    className={`stage-tab-btn ${activeMediaIndex === idx ? 'active' : ''}`}
-                    onClick={() => setActiveMediaIndex(idx)}
-                  >
-                    {media.type === 'video' && <Video size={13} />}
-                    {media.type === 'image' && <ImageIcon size={13} />}
-                    {media.type === 'document' && <FileText size={13} />}
-                    <span>{media.label || `Media ${idx + 1}`}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          {project.note && <p className="result-note">{tidy(project.note)}</p>}
         </section>
+      )}
 
-        {/* Case Study Deep-Dive Sections */}
-        <div className="project-details-grid">
-          {/* Main Column: System Implementation & Highlights */}
-          <div className="project-main-col">
-            {project.highlights?.length > 0 && (
-              <div className="detail-section">
-                <h2 className="detail-section-title">
-                  System Architecture & Implementation Highlights
-                </h2>
-                <ul className="project-highlights-list">
-                  {project.highlights.map((bullet, i) => (
-                    <li key={i}>{bullet}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          {/* Sidebar Column: Tech Stack & Metadata */}
-          <aside className="project-sidebar-col">
-            <div className="detail-section">
-              <h3 className="detail-sidebar-title">Technologies & Tools</h3>
-              <div className="tech-tag-row">
-                {project.tech.map((t) => (
-                  <span key={t} className="tech-chip">
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="detail-section">
-              <h3 className="detail-sidebar-title">Engineering Discipline</h3>
-              <span className="sidebar-meta-text">{project.categoryLabel}</span>
-            </div>
-          </aside>
-        </div>
-
-        {/* Pagination Navigation: Previous & Next Project */}
-        <nav className="project-pagination-row" aria-label="Project Navigation">
-          {prevProject ? (
-            <button
-              type="button"
-              className="pagination-btn pagination-prev"
-              onClick={() => onSelectProject(prevProject)}
-            >
-              <ArrowLeft size={16} />
-              <div className="pagination-text">
-                <span className="pagination-sub">Previous Project</span>
-                <span className="pagination-title">{prevProject.title}</span>
-              </div>
-            </button>
-          ) : (
-            <div />
-          )}
-
-          {nextProject ? (
-            <button
-              type="button"
-              className="pagination-btn pagination-next"
-              onClick={() => onSelectProject(nextProject)}
-            >
-              <div className="pagination-text" style={{ textAlign: 'right' }}>
-                <span className="pagination-sub">Next Project</span>
-                <span className="pagination-title">{nextProject.title}</span>
-              </div>
-              <ArrowRight size={16} />
-            </button>
-          ) : (
-            <div />
-          )}
-        </nav>
-      </div>
-    </div>
+      <nav className="pager" aria-label="More projects">
+        {previous ? (
+          <a className="pager-link" href={`#/project/${previous.id}`}>
+            <span className="pager-label">
+              <ArrowLeft size={14} aria-hidden="true" />
+              Previous
+            </span>
+            <span className="pager-title">{previous.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a className="pager-link pager-next" href={`#/project/${next.id}`}>
+            <span className="pager-label">
+              Next
+              <ArrowRight size={14} aria-hidden="true" />
+            </span>
+            <span className="pager-title">{next.title}</span>
+          </a>
+        )}
+      </nav>
+    </article>
   );
 }

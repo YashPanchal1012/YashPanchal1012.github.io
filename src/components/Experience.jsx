@@ -1,64 +1,30 @@
-import React from 'react';
-import { workExperience } from '../data/experience';
-import { MapPin, Calendar } from 'lucide-react';
+import { experience } from '../data/experience';
+import { tidy } from '../text';
 
 export default function Experience() {
   return (
-    <section id="experience" className="experience-section">
-      <div className="container">
-        <div className="section-header">
-          <h2 className="section-title">Work Experience</h2>
-          <p className="section-desc">
-            Applied background in industrial automation engineering, electronics hardware operations, and computer science instruction.
-          </p>
-        </div>
-
-        <div className="timeline-container">
-          {workExperience.map((exp) => (
-            <div key={exp.title + exp.role} className="experience-card">
-              <div className="exp-header">
-                <div className="exp-logo-shell">
-                  <img
-                    src={exp.logo}
-                    alt={`${exp.title} logo`}
-                    loading="lazy"
-                  />
-                </div>
-
-                <div className="exp-meta">
-                  <div className="exp-title-row">
-                    <h3 className="exp-company">{exp.title}</h3>
-                    <span className="exp-period">
-                      <Calendar size={12} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
-                      {exp.period}
-                    </span>
-                  </div>
-
-                  <div className="exp-role-row">
-                    <span className="exp-role">{exp.role}</span>
-                    <span className="exp-location">
-                      <MapPin size={12} style={{ display: 'inline', marginRight: '4px', verticalAlign: '-1px' }} />
-                      {exp.location}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <ul className="exp-bullets">
-                {exp.bullets.map((bullet, i) => (
-                  <li key={i}>{bullet}</li>
-                ))}
-              </ul>
-
-              <div className="tech-tag-row">
-                {exp.tags.map((tag) => (
-                  <span key={tag} className="tech-chip">{tag}</span>
-                ))}
-              </div>
+    <section id="experience" className="section" aria-labelledby="experience-title">
+      <h2 id="experience-title" className="section-title">
+        Experience
+      </h2>
+      <ol className="xp-list">
+        {experience.map((job) => (
+          <li key={`${job.org}-${job.role}`} className="xp">
+            <div className="xp-head">
+              <h3 className="xp-org">{job.org}</h3>
+              <span className="xp-period">{job.period}</span>
             </div>
-          ))}
-        </div>
-      </div>
+            <p className="xp-role">
+              {job.role} · {job.location}
+            </p>
+            <ul className="xp-bullets">
+              {job.bullets.map((bullet) => (
+                <li key={bullet}>{tidy(bullet)}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
