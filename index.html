@@ -1,22 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Yash Panchal | Robotics & Computer Vision Engineer</title>
+    <title>Yash Panchal | Robotics &amp; Computer Vision Engineer</title>
     <meta
       name="description"
-      content="Portfolio of Yash Panchal - Robotics, Computer Vision, and AI/ML Engineer specializing in real-time perception and industrial automation."
+      content="Projects and experience of Yash Panchal, a computer science senior at the University of Minnesota working on robotics, computer vision and industrial automation."
     />
-    <link rel="icon" type="image/svg+xml" href="images/Headshot1.jpg" />
+    <link rel="canonical" href="https://yashpanchal1012.github.io/" />
 
-    <!-- Google Fonts -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yashpanchal1012.github.io/" />
+    <meta property="og:title" content="Yash Panchal | Robotics &amp; Computer Vision Engineer" />
+    <meta
+      property="og:description"
+      content="Robotics, computer vision and industrial automation projects, including gesture control of Beckhoff XTS movers in TwinCAT 3."
+    />
+    <meta property="og:image" content="https://yashpanchal1012.github.io/images/web/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Controlling Beckhoff XTS movers with hand gestures in the Beckhoff lab" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="images/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Apply a saved theme before the first paint so dark-mode visitors never see a light flash. -->
+    <script>
+      try {
+        localStorage.removeItem('portfolio-theme');
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
