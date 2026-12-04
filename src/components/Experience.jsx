@@ -10,18 +10,23 @@ export default function Experience() {
       <ol className="xp-list">
         {experience.map((job) => (
           <li key={`${job.org}-${job.role}`} className="xp">
-            <div className="xp-head">
-              <h3 className="xp-org">{job.org}</h3>
-              <span className="xp-period">{job.period}</span>
+            {job.logo && (
+              <img className="xp-logo" src={job.logo} alt="" loading="lazy" />
+            )}
+            <div className="xp-body">
+              <div className="xp-head">
+                <h3 className="xp-org">{job.org}</h3>
+                <span className="xp-period">{job.period}</span>
+              </div>
+              <p className="xp-role">
+                {job.role} · {job.location}
+              </p>
+              <ul className="xp-bullets">
+                {job.bullets.map((bullet) => (
+                  <li key={bullet}>{tidy(bullet)}</li>
+                ))}
+              </ul>
             </div>
-            <p className="xp-role">
-              {job.role} · {job.location}
-            </p>
-            <ul className="xp-bullets">
-              {job.bullets.map((bullet) => (
-                <li key={bullet}>{tidy(bullet)}</li>
-              ))}
-            </ul>
           </li>
         ))}
       </ol>

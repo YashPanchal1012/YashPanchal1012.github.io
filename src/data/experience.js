@@ -1,6 +1,7 @@
 export const experience = [
   {
     org: 'Beckhoff Automation',
+    logo: 'images/Beckhoff_logo.jpg',
     role: 'Automation Engineering Intern',
     location: 'Savage, MN',
     period: 'Jun 2026 – Aug 2026',
@@ -12,6 +13,7 @@ export const experience = [
   },
   {
     org: 'Department of Electrical and Computer Engineering, UMN',
+    logo: 'images/ece_umn.jpg',
     role: 'Depot Assistant',
     location: 'Minneapolis, MN',
     period: 'Jan 2024 – Present',
@@ -23,6 +25,7 @@ export const experience = [
   },
   {
     org: 'Department of Computer Science and Engineering, UMN',
+    logo: 'images/cs_umn_logo.jpg',
     role: 'Undergraduate Teaching Assistant',
     location: 'Minneapolis, MN',
     period: 'Sep 2024 – Present',
@@ -34,6 +37,7 @@ export const experience = [
   },
   {
     org: 'Housing and Residential Life, UMN',
+    logo: 'images/hrl_umn.jpg',
     role: 'Hospitality Specialist',
     location: 'Minneapolis, MN',
     period: 'May 2024 – Aug 2024',

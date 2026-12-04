@@ -398,8 +398,26 @@ main:focus {
 }
 
 .xp {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
   padding: 28px 0;
   border-top: 1px solid var(--border);
+}
+
+.xp-logo {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  object-fit: cover;
+}
+
+.xp-body {
+  flex: 1;
+  min-width: 0;
 }
 
 .xp:first-child {
