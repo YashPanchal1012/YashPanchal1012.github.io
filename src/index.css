@@ -287,6 +287,31 @@ main:focus {
   font-size: 1.0625rem;
 }
 
+/* The availability line is the one thing every visitor should leave with, so it is set larger
+   and extruded: thin grey shadows stacked down and to the right. */
+.intro p.intro-status {
+  --extrude: color-mix(in srgb, var(--text) 22%, var(--bg));
+  margin-top: 28px;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-shadow:
+    1px 1px 0 var(--extrude),
+    2px 2px 0 var(--extrude),
+    3px 3px 0 var(--extrude),
+    4px 5px 8px rgba(15, 23, 42, 0.18);
+}
+
+/* On the dark background the extrusion needs more contrast to show. */
+:root[data-theme='dark'] .intro p.intro-status {
+  --extrude: color-mix(in srgb, var(--text) 35%, var(--bg));
+}
+
+.intro-status strong {
+  font-weight: 700;
+}
+
 .intro-media video {
   width: 100%;
   height: auto;
