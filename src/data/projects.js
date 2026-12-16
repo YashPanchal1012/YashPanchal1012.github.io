@@ -51,6 +51,47 @@ export const projects = [
     ],
   },
   {
+    id: 'discriminative-decision-vla',
+    title: 'Discriminative Decision Layer for VLA Control',
+    context: 'CSCI 5551 Intelligent Robotic Systems, team of two, fall 2026',
+    summary:
+      'Qwen3-VL-8B plans the task and a small classifier picks every move, finishing 15 of 15 simulated tasks where the VLM alone finished 3.',
+    overview:
+      'Vision-language-action models such as RT-2 and OpenVLA write every robot action token by token with a model of billions of parameters, so each decision is slow and nothing stops the model from writing an action the arm cannot do. We split the work instead. Qwen3-VL-8B reads the instruction, plans the task and finds the objects, and Laya, a 395M-parameter ModernBERT classifier, picks each move from a fixed list of nine in a single forward pass, so it can never invent an action. The arm is an SO-101 simulated in robosuite and MuJoCo, and it only uses what a real arm would have: two camera images, joint angles, jaw angle and servo load.',
+    tools: ['Python', 'PyTorch', 'Qwen3-VL', 'SAM 2', 'Laya', 'robosuite', 'MuJoCo', 'Google Colab'],
+    builtHeading: 'What we did',
+    built: [
+      'We find objects in the overhead camera. Each object is only 10 to 20 pixels wide in the full frame, so the image is cropped to the table and enlarged first. Qwen3-VL-8B draws a box around each object, SAM 2 turns each box into an outline, and the outline’s center and angle give the object’s position and rotation on the table. We never ask the VLM for angles, because it guesses them instead of measuring them.',
+      'The VLM writes a short JSON plan of PICK and PLACE skills, and a planner checks it before anything moves. It rejects plans that name an unknown object, hold two objects at once or place something that was never picked up, and it works out each drop spot with a 25 mm gap from the reference object. When a spot is out of reach and the pulled-back spot would land on another object, the planner refuses the task.',
+      'Every cycle, the decision layer writes the arm’s sensor readings and the last object positions into a short text record, and Laya scores nine moves against it: forward, back, left, right, up, down, close, open and done. A move goes at most 6 cm with open jaws or 12 cm while carrying, so a wrong choice costs a short detour instead of a crash. A guard refuses done until the plan is finished and reads the grip from servo load, because a thin pen closes the jaws to almost the same angle as nothing at all.',
+      'We fine-tuned Laya without labeling a single example by hand. A 20-line hand-written rule knows the right move for any state, so a script draws random states, writes each one as Laya’s record and labels it with the rule’s move. A full fine-tune only fit on our 8 GB laptop GPU at one example per batch, with gradients accumulated over 16 steps.',
+      'The wording of the options mattered as much as the training. Laya fits every option into 192 tokens, and each option had to reuse the words of the record. Our first checkpoint never chose up, because the up option shared no words with record lines like “closed on the red cube.” After we rewrote it, the next checkpoint got 92 of 100 up examples right.',
+      'Carried cubes kept slipping out of the jaws. Measuring the contacts showed that MuJoCo collides each mesh as its convex hull, so the jaws only touched the cube along its top edge. Flat collision pads on the finger faces took drops from 17 to 0 in an 18-task batch.',
+      'We never let the robot grade itself. A task only counts when a separate simulator check passes, using the true object positions the robot never sees. Going back through 216 logged episodes, that check caught 31 false successes the robot had reported.',
+    ],
+    results: [
+      { value: '15 of 15', label: 'live tasks finished with Laya deciding, against 3 of 15 with the VLM picking every move' },
+      { value: '61 ms', label: 'median wait per move decision, against 1.35 s for the VLM' },
+      { value: '97.6%', label: 'agreement with the rule on 900 held-out examples after fine-tuning, up from 23.8%' },
+      { value: '38 s', label: 'per task with Laya deciding, against 71 s with the VLM' },
+    ],
+    note: 'With 15 tasks per setup, the benchmark clearly separates the VLM from Laya, but it cannot separate Laya from the rule it learned from, and Laya cannot beat that rule yet. The VLM’s prompt was also never tuned, so worked examples or letting it reason before answering might close part of the gap.',
+    links: {
+      code: 'https://github.com/YashPanchal1012/discriminative-decision-vla',
+      docs: [{ label: 'Report', href: 'Documents/Discriminative Decision Layer Report (CSCI 5551).pdf' }],
+    },
+    card: 'images/web/cards/discriminative-decision-vla.webp',
+    media: [
+      video('vla-place-blue', '“Place the blue cube behind the green cube,” with Laya picking every move. The VLM is called once to plan and once to check the placement. Played at 2x.'),
+      video('vla-pick-marker', '“Pick up the marker.” The first grasp closes on nothing, the VLM finds the marker again 3.6 mm off, and the second try lifts it. Played at 2x.'),
+      image('vla_pipeline.png', 'The pipeline. Learned models are blue and hand-written code is gray. The VLM runs on a Colab GPU and everything else runs on the laptop.'),
+      image('vla_example_run.png', 'One full run with Laya deciding, seen from above. All 15 of its moves matched the rule, and the task took 44 s.'),
+      image('vla_grounding.png', 'SAM 2 outlines from the VLM’s boxes, labeled with each object’s position error. The soda can’s outline spilled onto the table, which is why its error is the largest.'),
+      image('vla_laya_input.png', 'What Laya reads and the nine moves it scores. Here it picked down with 99.5% confidence in 43 ms.'),
+      image('vla_live_results.png', 'Live results on the same 15 tasks per setup, with Qwen3-VL-8B on Colab.'),
+    ],
+  },
+  {
     id: 'vision-robotic-arm',
     title: 'Vision-Operated Robotic Arm',
     context: 'CSCI 4551 Introduction to Robotics, team of three, spring 2026',

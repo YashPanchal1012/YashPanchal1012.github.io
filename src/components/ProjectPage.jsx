@@ -52,7 +52,7 @@ export default function ProjectPage({ project, onBack }) {
       <Gallery items={project.media} />
 
       <section className="project-section" aria-labelledby="did-title">
-        <h2 id="did-title">What I did</h2>
+        <h2 id="did-title">{project.builtHeading ?? 'What I did'}</h2>
         <ul className="did-list">
           {project.built.map((item) => (
             <li key={item}>{tidy(item)}</li>
