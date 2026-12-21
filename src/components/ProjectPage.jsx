@@ -22,7 +22,6 @@ export default function ProjectPage({ project, onBack }) {
       <header className="project-header">
         {project.context && <p className="project-context">{tidy(project.context)}</p>}
         <h1 id="project-title">{project.title}</h1>
-        <p className="project-overview">{tidy(project.overview)}</p>
         <p className="project-tools">{tidy(project.tools.join(' · '))}</p>
 
         {hasLinks && (
@@ -51,31 +50,53 @@ export default function ProjectPage({ project, onBack }) {
 
       <Gallery items={project.media} />
 
-      <section className="project-section" aria-labelledby="did-title">
-        <h2 id="did-title">{project.builtHeading ?? 'What I did'}</h2>
-        <ul className="did-list">
-          {project.built.map((item) => (
-            <li key={item}>{tidy(item)}</li>
+      {/* The plain version: a few sentences and three steps from what goes in to what comes out. */}
+      <section className="project-section" aria-labelledby="simple-title">
+        <h2 id="simple-title">In simple words</h2>
+        <p className="simple-text">{tidy(project.simple)}</p>
+        <ol className="steps">
+          {project.steps.map(([Icon, label], i) => (
+            <li key={label} className="step">
+              <span className="step-icon">
+                <Icon size={22} aria-hidden="true" />
+              </span>
+              <span className="step-label">{label}</span>
+              {i < project.steps.length - 1 && <ArrowRight className="step-arrow" size={18} aria-hidden="true" />}
+            </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
-      {hasResults && (
-        <section className="project-section" aria-labelledby="results-title">
-          <h2 id="results-title">Results</h2>
-          {project.results?.length > 0 && (
-            <ul className="results">
-              {project.results.map((result) => (
-                <li key={result.label} className="result">
-                  <span className="result-value">{tidy(result.value)}</span>
-                  <span className="result-label">{tidy(result.label)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {project.note && <p className="result-note">{tidy(project.note)}</p>}
+      <section className="project-section" aria-labelledby="more-title">
+        <h2 id="more-title">In more words</h2>
+        <p className="project-overview">{tidy(project.overview)}</p>
+
+        <section className="project-subsection" aria-labelledby="did-title">
+          <h3 id="did-title">{project.builtHeading ?? 'What I did'}</h3>
+          <ul className="did-list">
+            {project.built.map((item) => (
+              <li key={item}>{tidy(item)}</li>
+            ))}
+          </ul>
         </section>
-      )}
+
+        {hasResults && (
+          <section className="project-subsection" aria-labelledby="results-title">
+            <h3 id="results-title">Results</h3>
+            {project.results?.length > 0 && (
+              <ul className="results">
+                {project.results.map((result) => (
+                  <li key={result.label} className="result">
+                    <span className="result-value">{tidy(result.value)}</span>
+                    <span className="result-label">{tidy(result.label)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {project.note && <p className="result-note">{tidy(project.note)}</p>}
+          </section>
+        )}
+      </section>
 
       <nav className="pager" aria-label="More projects">
         {previous ? (

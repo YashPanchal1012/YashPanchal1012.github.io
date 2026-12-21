@@ -1,6 +1,37 @@
 // Every claim here is checked against the project's report, repository or confirmed notes.
 // Paths are relative to the site root.
 
+import {
+  Binary,
+  Bot,
+  Box,
+  Brain,
+  Camera,
+  Carrot,
+  ChefHat,
+  Combine,
+  Dices,
+  Eye,
+  FileDiff,
+  GalleryHorizontal,
+  Hand,
+  Image as ImageIcon,
+  Images,
+  Keyboard,
+  ListChecks,
+  Move,
+  ScanEye,
+  ScanText,
+  Search,
+  ShieldAlert,
+  Smartphone,
+  Tag,
+  TrainTrack,
+  TriangleAlert,
+  WandSparkles,
+  Webcam,
+} from 'lucide-react';
+
 const video = (name, caption) => ({
   type: 'video',
   src: `Videos/web/${name}.mp4`,
@@ -29,6 +60,9 @@ export const projects = [
     context: 'Beckhoff Automation internship, summer 2026',
     summary:
       'Hand gestures steer four Beckhoff XTS movers through a MediaPipe hand-landmark model running inside TwinCAT 3.',
+    simple:
+      'At Beckhoff, I built a system where you steer small carriers on a magnetic track just by showing your hand to a camera. Point one finger and the carriers follow your hand along the track. Open or close your hand and the gaps between them grow or shrink, and two, three or four fingers send them to set spots.',
+    steps: [[Hand, 'Show a hand gesture'], [Camera, 'The camera reads it'], [TrainTrack, 'The carriers move on the track']],
     overview:
       'Beckhoff XTS is a linear transport system where independent carriers, called movers, ride a magnetic track under PLC control. During my internship, I built a TwinCAT 3 program that lets hand gestures control four movers on a 4,000 mm loop. It runs on a single C6030 industrial PC and covers the whole chain, from camera frames to gesture recognition to motion commands.',
     tools: ['TwinCAT 3', 'MediaPipe', 'ONNX', 'Structured Text', 'TwinCAT Vision', 'TwinCAT Machine Learning Server', 'Beckhoff XTS'],
@@ -56,6 +90,9 @@ export const projects = [
     context: 'CSCI 5551 Intelligent Robotic Systems, team of two, fall 2026',
     summary:
       'Qwen3-VL-8B plans the task and a small classifier picks every move, finishing 15 of 15 simulated tasks where the VLM alone finished 3.',
+    simple:
+      'We built a simulated robot arm that follows typed instructions such as “place the blue cube behind the green cube.” A large AI model reads the instruction and makes a plan, and a much smaller, faster model picks each small move of the arm. Working this way, the arm finished all 15 test tasks, while the large model doing everything alone finished 3.',
+    steps: [[Keyboard, 'Type an instruction'], [ListChecks, 'A large model plans the task'], [Bot, 'A small model picks each move']],
     overview:
       'Vision-language-action models such as RT-2 and OpenVLA write every robot action token by token with a model of billions of parameters, so each decision is slow and nothing stops the model from writing an action the arm cannot do. We split the work instead. Qwen3-VL-8B reads the instruction, plans the task and finds the objects, and Laya, a 395M-parameter ModernBERT classifier, picks each move from a fixed list of nine in a single forward pass, so it can never invent an action. The arm is an SO-101 simulated in robosuite and MuJoCo, and it only uses what a real arm would have: two camera images, joint angles, jaw angle and servo load.',
     tools: ['Python', 'PyTorch', 'Qwen3-VL', 'SAM 2', 'Laya', 'robosuite', 'MuJoCo', 'Google Colab'],
@@ -97,6 +134,9 @@ export const projects = [
     context: 'CSCI 5561 Computer Vision, team of three, fall 2026',
     summary:
       'A phone video of a room becomes a 3D Gaussian splat where real furniture can be selected with a few clicks and moved around in a web browser.',
+    simple:
+      'Film a room with your phone, and our pipeline turns the video into a 3D scene you can look around in a web browser. We pick out pieces of furniture with a few clicks, and then anyone can drag them to new spots to see how the room would look, without lifting anything. The spot each one leaves is filled in, and distances in the scene came within 8% of the real room.',
+    steps: [[Smartphone, 'Film the room'], [Box, 'Turn it into a 3D scene'], [Move, 'Move the furniture in a browser']],
     overview:
       'Trying a new furniture layout can mean carrying a couch to a new corner only to find it does not fit. We turn a phone video of a room into a 3D Gaussian splat, separate real objects from the scene with a few clicks, fill in the spots they leave behind and let anyone move those objects in a browser. The segmentation and inpainting follow Point’n Move. On top of that, we built the collision check, the support planes, the moving shadows and the web viewer. I worked on it with Kanish Vuyyuru and Ethan Stephenson.',
     tools: ['Python', 'PyTorch', 'COLMAP', 'Brush', 'Segment Anything', 'LaMa', 'three.js', 'Spark'],
@@ -138,6 +178,9 @@ export const projects = [
     context: 'CSCI 4551 Introduction to Robotics, team of three, spring 2026',
     summary:
       'A webcam tracks a person’s arm and hand, and a simulated robot arm in Gazebo mirrors the motion through a ROS 2 pipeline.',
+    simple:
+      'A regular webcam watches your arm and hand, and a robot arm in a computer simulation copies your movements. Bend your elbow and the robot bends its elbow, and make a fist and its gripper closes. I led our team of three and wrote the part that tracks your arm and turns it into joint angles.',
+    steps: [[Webcam, 'A webcam watches you'], [ScanEye, 'Your arm and hand are tracked'], [Bot, 'The simulated arm copies you']],
     overview:
       'Controlling a multi-joint arm with a keyboard or a controller is hard because the operator has to manage every joint separately. Our system uses an ordinary webcam instead: it tracks the operator’s arm and hand and mirrors them on a simulated arm in Gazebo. I led our three-person team and built the perception and joint-angle math. Ethan Stephenson built the URDF arm and the Gazebo world, and Lohit Datta Batchu built the ROS 2 node graph and the joint command mapping.',
     tools: ['ROS 2', 'MediaPipe', 'OpenCV', 'Gazebo', 'URDF', 'Python'],
@@ -165,6 +208,9 @@ export const projects = [
     context: 'CSCI 5561 Computer Vision, fall 2026',
     summary:
       'Flow-matching image generators written from scratch in PyTorch, scaled from a 2D toy distribution to MNIST digits and CIFAR-10 images.',
+    simple:
+      'I wrote a program from scratch that learns to create new images. It starts from random noise and shapes it, step by step, into a picture like the ones it learned from. On handwritten digits, a separate digit-reading program recognized 89% of the digits it made, and I then trained it on small color photos too.',
+    steps: [[Dices, 'Start from random noise'], [WandSparkles, 'Shape it step by step'], [ImageIcon, 'Get a new image']],
     overview:
       'Flow matching trains a network to predict the velocity that carries random noise toward real data, and generating an image means integrating that velocity from noise to a finished sample. I implemented it from scratch, scaled it from a 2D point distribution to handwritten digits and color images, and tuned the model over 18 training trials.',
     tools: ['Python', 'PyTorch', 'Gradio'],
@@ -201,6 +247,9 @@ export const projects = [
     context: 'CSCI 4541 Introduction to NLP, team of three, fall 2026',
     summary:
       'A fine-tuned CodeBERT cross-encoder reads a commit message and its diff together and flags messages that do not match the code, reaching 0.99 AUROC.',
+    simple:
+      'When programmers save a change to their code, they add a short note saying what changed. If the note does not match the change, a risky edit can slip past reviewers. We trained an AI model to read the note and the code change together and flag notes that do not match. It caught 96% of the mismatches in our test set, though we made those mismatches by shuffling notes between changes, and real mismatches are harder to catch.',
+    steps: [[FileDiff, 'A code change and its note'], [ScanText, 'The model reads both'], [ShieldAlert, 'It flags notes that do not match']],
     overview:
       'Reviewers often read a commit message before the diff, and anyone going through git log later may read only the message. A message like “quick fix for documentation” on a change to the login code lets a risky change slip through. We turned this into a binary classification task that decides whether a message matches its diff. Jason Jiang handled data collection and filtering, Samyak Sharda built the language model and its inputs, and I handled training, tuning and evaluation.',
     tools: ['Python', 'PyTorch', 'Hugging Face Transformers', 'CodeBERT', 'UniXcoder', 'scikit-learn', 'Gradio', 'Google Colab'],
@@ -235,6 +284,9 @@ export const projects = [
     context: 'CSCI 5561 Computer Vision, fall 2026',
     summary:
       'A coffee table rebuilt in 3D from 38 phone photos with two-view geometry, COLMAP and Gaussian splatting, then rendered from new viewpoints.',
+    simple:
+      'I took 38 phone photos of my coffee table from all around it and rebuilt the scene in 3D on a computer. The computer can then show the table from angles I never photographed. To check the result, I kept four photos out of training and compared them with the computer’s own views from the same spots.',
+    steps: [[Images, 'Take 38 photos'], [Box, 'Rebuild the scene in 3D'], [Eye, 'See it from new angles']],
     overview:
       'I photographed my coffee table from 38 angles with an iPhone and rebuilt the scene in three stages. I started with two-view reconstruction using my own triangulation code, scaled up to structure from motion across all photos with COLMAP, and finished with 3D Gaussian splatting to render views the camera never took.',
     tools: ['Python', 'OpenCV', 'PyCOLMAP', 'Brush', 'SciPy', 'NumPy'],
@@ -273,6 +325,9 @@ export const projects = [
     context: 'CSCI 5561 Computer Vision, fall 2026',
     summary:
       'An image stitching pipeline with hand-written matching, homography estimation and RANSAC, plus feather blending, gain compensation and cylindrical panoramas.',
+    simple:
+      'Take a few overlapping photos while turning in place, and this program joins them into one wide panorama. It finds the same spots in neighboring photos, works out how to bend each photo so it lines up with the next, and blends the seams. I wrote the matching and alignment math myself instead of using ready-made functions.',
+    steps: [[Images, 'Take overlapping photos'], [Combine, 'Line them up'], [GalleryHorizontal, 'Get one wide panorama']],
     overview:
       'I built an image stitching pipeline where OpenCV only detects SIFT keypoints and samples pixels. I wrote the descriptor matching, homography estimation and RANSAC myself, then added blending, exposure correction and cylindrical projection for wide scenes.',
     tools: ['Python', 'NumPy', 'OpenCV'],
@@ -306,6 +361,9 @@ export const projects = [
     context: 'CSCI 4521 capstone project',
     summary:
       'Frozen DINOv2 features with a small classifier reached 76.6% on 43 sign classes, against 48.5% for a zero-shot vision-language model.',
+    simple:
+      'I compared two ways to get a computer to name a traffic sign from a small photo, across 43 kinds of signs. Training a small add-on on top of a large image model got 76.6% right. Asking an AI chat model that can see images, with no extra training, got 48.5% right.',
+    steps: [[TriangleAlert, 'A small photo of a sign'], [Brain, 'A model looks at it'], [Tag, 'It names 1 of 43 signs']],
     overview:
       'I compared two ways to use foundation models for traffic sign classification on GTSRB, which has 43 classes and about 40,000 images. One trains a small classifier on frozen DINOv2 features. The other prompts a vision-language model zero-shot with the list of class names.',
     tools: ['Python', 'PyTorch', 'DINOv2', 'Qwen3-VL', 'Hugging Face Transformers'],
@@ -338,6 +396,9 @@ export const projects = [
     context: 'CSCI 5561 Computer Vision, fall 2026',
     summary:
       'Search a photo collection by typing a description or dropping in another photo, using CLIP embeddings and cosine similarity.',
+    simple:
+      'Type a description such as “an image with an exit sign,” or drop in another photo, and this app finds the closest matches in a photo collection. It turns photos and words into lists of numbers that land close together when they mean the same thing. I tested it on 20 of my own photos to see where it works and where it fails.',
+    steps: [[Search, 'Type words or drop in a photo'], [Binary, 'Turn both into numbers'], [Images, 'Get the closest photos']],
     overview:
       'I built a search app over my own photos with CLIP, which places images and text in the same embedding space, so that a typed description or another image can find matching photos. I tested it on 20 iPhone photos chosen to range from easy to hard, from single clear objects to cluttered scenes and small text.',
     tools: ['Python', 'PyTorch', 'OpenAI CLIP', 'Gradio'],
@@ -360,6 +421,9 @@ export const projects = [
     title: 'Recipe Hub',
     summary:
       'A Django recipe site that searches by name or by the ingredients you have, built on recipes imported from TheMealDB and Spoonacular.',
+    simple:
+      'A recipe website where you can search for a dish by name, or pick the ingredients you have and see the recipes that use all of them. I filled it with recipes from two online recipe databases and cleaned out broken and duplicate entries.',
+    steps: [[Carrot, 'Pick your ingredients'], [Search, 'Search the recipes'], [ChefHat, 'See recipes that use them']],
     overview:
       'Recipe Hub lets you search recipes by name, browse a catalog of random recipes, or pick the ingredients you have and see only the recipes that use all of them.',
     tools: ['Python', 'Django', 'SQLite', 'React', 'Bootstrap', 'Vercel'],

@@ -759,7 +759,6 @@ html.morph-live::view-transition-new(preview-media) {
 }
 
 .project-overview {
-  margin-top: 18px;
   max-width: 44em;
   color: var(--text-2);
   font-size: 1.0625rem;
@@ -902,9 +901,75 @@ html.morph-live::view-transition-new(preview-media) {
 
 .project-section h2 {
   margin-bottom: 16px;
-  font-size: 1.1875rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.project-subsection {
+  margin-top: 40px;
+}
+
+.project-subsection h3 {
+  margin-bottom: 14px;
+  font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+/* In simple words: larger text, then three steps from what goes in to what comes out. */
+.simple-text {
+  max-width: 34em;
+  font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+  line-height: 1.55;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 44em;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+.step-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.step-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* The arrow sits in the gap between two steps. */
+.step-arrow {
+  position: absolute;
+  top: 50%;
+  right: -21px;
+  color: var(--text-3);
+  transform: translateY(-50%);
 }
 
 .did-list {
@@ -1074,6 +1139,24 @@ html.morph-live::view-transition-new(preview-media) {
 
   .project-section {
     margin-top: 44px;
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .step {
+    flex-direction: row;
+    padding: 14px 16px;
+    text-align: left;
+  }
+
+  .step-arrow {
+    top: auto;
+    right: auto;
+    bottom: -21px;
+    left: 31px;
+    transform: rotate(90deg);
   }
 
   .pager {
