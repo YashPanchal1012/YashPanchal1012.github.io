@@ -92,6 +92,47 @@ export const projects = [
     ],
   },
   {
+    id: 'apartment-reorganizer',
+    title: 'Apartment Reorganizer',
+    context: 'CSCI 5561 Computer Vision, team of three, fall 2026',
+    summary:
+      'A phone video of a room becomes a 3D Gaussian splat where real furniture can be selected with a few clicks and moved around in a web browser.',
+    overview:
+      'Trying a new furniture layout can mean carrying a couch to a new corner only to find it does not fit. We turn a phone video of a room into a 3D Gaussian splat, separate real objects from the scene with a few clicks, fill in the spots they leave behind and let anyone move those objects in a browser. The segmentation and inpainting follow Point’n Move. On top of that, we built the collision check, the support planes, the moving shadows and the web viewer. I worked on it with Kanish Vuyyuru and Ethan Stephenson.',
+    tools: ['Python', 'PyTorch', 'COLMAP', 'Brush', 'Segment Anything', 'LaMa', 'three.js', 'Spark'],
+    builtHeading: 'What we did',
+    built: [
+      'We filmed each room as one slow phone video instead of separate photos, then kept the sharpest frame from each of 180 equal stretches of the video, scored by the variance of the Laplacian, so that motion blur does not reach COLMAP.',
+      'COLMAP found the camera poses on the full-resolution frames, which gave finer matches, and Brush trained the splat for 15,000 steps on downsampled copies to save time. We then removed floating Gaussians that were faint or seen in too few training photos, which dropped 40 to 45% of them for a 1.3 to 1.4 dB loss in PSNR.',
+      'To select an object, the user clicks 2 to 5 points on it in one frame and Segment Anything turns the clicks into a mask. The mask is carried from view to view, forward and then backward, and a Gaussian joins the object when at least 60% of its votes land inside the masks. Point’n Move leans on the first view that sees each Gaussian, so we summed votes across all views instead, which lets a few bad masks be outvoted.',
+      'After the object is removed, LaMa fills the hole and the fill is fine-tuned into new Gaussians. We paint the fill once as a texture on the surface under the object, so that the wood grain matches from every view, and we segment the object’s shadow too, so that it leaves the old spot and moves with the object.',
+      'Each object gets a support plane, fit with RANSAC and refined with least squares, and 24 bounding ellipsoids for Splat-Nav’s ellipsoid collision test. A move is allowed only if its path does not collide and at least half the object still stands on a surface.',
+      'To check the moves against reality, we made the same move in the real room and in the viewer and compared distance ratios to a fixed reference. The rendered ratios were within 5.4% of the real ones for the globe and 7.7% for the couch.',
+    ],
+    results: [
+      { value: 'Within 8%', label: 'of real distances after moving the globe and the couch' },
+      { value: '20.39 dB', label: 'held-out PSNR on the kitchen scene, and 20.76 dB on the living room' },
+      { value: '40–45%', label: 'of Gaussians removed as floaters, for a 1.3 to 1.4 dB loss in PSNR' },
+    ],
+    note: 'Moved objects keep the lighting from their original spot, so they can look out of place. Leftover floaters can make the collision check stick when nothing is in the way, and building a room takes 48 to 55 minutes.',
+    links: {
+      demo: 'https://z.umn.edu/apt-reorg',
+      code: 'https://github.com/YashPanchal1012/Apartment-Reorganizer',
+      docs: [
+        { label: 'Report', href: 'Documents/Apartment Reorganizer Report (CSCI 5561).pdf' },
+        { label: 'Poster', href: 'Documents/Apartment Reorganizer Poster (CSCI 5561).pdf' },
+      ],
+    },
+    card: 'images/web/cards/apartment-reorganizer.webp',
+    media: [
+      image('apartment_viewer.jpg', 'The viewer on the kitchen table scene. The globe is selected and shows the arrows for moving it.'),
+      image('apartment_living_room.jpg', 'The living room scene, built from a daytime video and 57 night photos, with the small couch selected.'),
+      image('apartment_couch_move.jpg', 'The small couch moved in the viewer on the left, and the same move made in the real room on the right.'),
+      image('apartment_inpainting.jpg', 'The spot under the globe before and after inpainting. Only a faint circle remains where the base stood.'),
+      image('apartment_pipeline.png', 'The pipeline, from phone video to the web viewer.'),
+    ],
+  },
+  {
     id: 'vision-robotic-arm',
     title: 'Vision-Operated Robotic Arm',
     context: 'CSCI 4551 Introduction to Robotics, team of three, spring 2026',
@@ -152,6 +193,40 @@ export const projects = [
       image('flow_matching_architecture.png', 'The final residual GroupNorm U-Net, 3.91M parameters.'),
       image('flow_matching_velocity_field.png', 'The learned 2D velocity field at t = 0, 0.5 and 1.'),
       image('flow_matching_sampler.png', 'The Gradio sampler, with controls for seed, step count, solver and noise.'),
+    ],
+  },
+  {
+    id: 'commit-message-consistency',
+    title: 'Commit Message Consistency Checker',
+    context: 'CSCI 4541 Introduction to NLP, team of three, fall 2026',
+    summary:
+      'A fine-tuned CodeBERT cross-encoder reads a commit message and its diff together and flags messages that do not match the code, reaching 0.99 AUROC.',
+    overview:
+      'Reviewers often read a commit message before the diff, and anyone going through git log later may read only the message. A message like “quick fix for documentation” on a change to the login code lets a risky change slip through. We turned this into a binary classification task that decides whether a message matches its diff. Jason Jiang handled data collection and filtering, Samyak Sharda built the language model and its inputs, and I handled training, tuning and evaluation.',
+    tools: ['Python', 'PyTorch', 'Hugging Face Transformers', 'CodeBERT', 'UniXcoder', 'scikit-learn', 'Gradio', 'Google Colab'],
+    builtHeading: 'What we did',
+    built: [
+      'No dataset labels whether a message matches its diff, so we made weak labels. Every real commit counts as consistent, and shuffling messages across the dataset makes an inconsistent copy of each one. About 1,500 filtered commits from repositories such as Flask, Requests and FastAPI were not enough, so we added the roughly 1.17 million commits of the CommitBench training split.',
+      'Every diff appears twice, once with each label, so a leak guard drops validation and test pairs whose diff also shows up in training. We also built a harder test set that only swaps messages between commits whose first changed file has the same extension, so that the model cannot score well just by spotting a change of language.',
+      'Our first try embedded the message and the diff separately and compared them with cosine similarity. It gave a similarity of 0.93 to a message claiming to solve the Riemann hypothesis on a database change, so we fine-tuned CodeBERT as a cross-encoder instead, which reads both at once and lets attention compare each word of the message with each changed line.',
+      'Each diff is trimmed to its changed files and its added and removed lines, and the message is capped at 64 tokens, so only the diff is ever truncated. That kept the median input at 114 tokens, well under the 384-token limit.',
+      'We trained on 40,000 pairs for two epochs on a free Colab T4 GPU, with AdamW at a learning rate of 2e-5 and a batch size of 16. A 200-pair sanity run first checked that the pipeline could learn at all, and the 0.29 decision threshold was tuned on the validation set only.',
+      'The model’s most confident false alarm was a real message whose diff only changed the version file, so the modules it named were not in the code the model saw. Some misses were swapped messages vague enough to fit the new diff, which our labels still count as mismatches.',
+    ],
+    results: [
+      { value: '0.99', label: 'AUROC on random swaps, against 0.92 for zero-shot UniXcoder and 0.55 for zero-shot CodeBERT' },
+      { value: '0.98', label: 'AUROC on the harder same-language swaps' },
+      { value: '0.94', label: 'F1 on both test sets at the tuned threshold' },
+    ],
+    note: 'Shuffled messages are much easier to catch than real, subtle mismatches, and we had no hand-labeled real mismatches to test on, so these scores are best read as an upper bound.',
+    links: {
+      docs: [{ label: 'Report', href: 'Documents/Commit Message Consistency Report (CSCI 4541).pdf' }],
+    },
+    card: 'images/web/cards/commit-message-consistency.webp',
+    media: [
+      image('commit_auroc.png', 'AUROC on both test sets. The fine-tuned model barely drops on same-language swaps.'),
+      image('commit_pipeline.png', 'The pipeline, with the counts from our final run.'),
+      image('commit_roc_pr.png', 'ROC and precision-recall curves on the random swaps test set.'),
     ],
   },
   {
