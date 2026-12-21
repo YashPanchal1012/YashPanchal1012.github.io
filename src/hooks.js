@@ -18,8 +18,12 @@ export function usePrefersReducedMotion() {
   return useMediaQuery('(prefers-reduced-motion: reduce)');
 }
 
-// Hover previews only make sense with a real pointer, and never when motion is reduced.
-export function useHoverPreview() {
+// With a real pointer, cards play their video on hover and grow into a preview. Without one,
+// such as on a phone, they play their video on their own while in view. Neither happens when
+// motion is reduced.
+export function useCardMotion() {
   const finePointer = useMediaQuery('(hover: hover) and (pointer: fine)');
-  return finePointer && !usePrefersReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
+  if (reducedMotion) return null;
+  return finePointer ? 'hover' : 'autoplay';
 }

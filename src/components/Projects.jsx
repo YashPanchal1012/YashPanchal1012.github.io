@@ -3,7 +3,7 @@ import { createPortal, flushSync } from 'react-dom';
 import { ArrowRight, ArrowUpRight, FileText } from 'lucide-react';
 import { GithubIcon } from './Icons';
 import { projects } from '../data/projects';
-import { useHoverPreview } from '../hooks';
+import { useCardMotion } from '../hooks';
 import { tidy } from '../text';
 
 // How long the cursor has to rest on a card before the card opens into the large preview.
@@ -39,7 +39,7 @@ const canMorph = () => typeof document.startViewTransition === 'function';
 const liveMorph = (on) => document.documentElement.classList.toggle('morph-live', on);
 
 export default function Projects() {
-  const hoverPreview = useHoverPreview();
+  const motion = useCardMotion();
   const [expanded, setExpanded] = useState(null);
   const closing = useRef(false);
 
@@ -106,7 +106,7 @@ export default function Projects() {
       <ul className="project-grid">
         {projects.map((project, index) => (
           <li key={project.id}>
-            <ProjectCard project={project} eager={index < 2} hoverPreview={hoverPreview} onDwell={open} />
+            <ProjectCard project={project} eager={index < 2} motion={motion} onDwell={open} />
           </li>
         ))}
       </ul>
@@ -115,12 +115,13 @@ export default function Projects() {
   );
 }
 
-function ProjectCard({ project, eager, hoverPreview, onDwell }) {
-  const preview = hoverPreview ? firstVideo(project) : null;
+function ProjectCard({ project, eager, motion, onDwell }) {
+  const hoverPreview = motion === 'hover';
+  const preview = motion ? firstVideo(project) : null;
   const mediaRef = useRef(null);
   const videoRef = useRef(null);
   const stillRef = useRef(null);
-  const hovering = useRef(false);
+  const active = useRef(false); // The cursor is on the card, or on a phone, the card is in view.
   const dwell = useRef(null);
 
   useEffect(() => () => clearTimeout(dwell.current), []);
@@ -135,16 +136,16 @@ function ProjectCard({ project, eager, hoverPreview, onDwell }) {
   };
 
   // The video is built by hand rather than by React, so it can move into the preview and back
-  // without React tearing it down. It is only created on the first hover, so the home page
-  // loads no video up front.
+  // without React tearing it down. It is only created on the first hover, or on a phone the
+  // first time the card is in view, so the home page loads no video up front.
   const videoElement = () => {
     if (videoRef.current) return videoRef.current;
     const video = document.createElement('video');
     Object.assign(video, { src: preview.src, muted: true, loop: true, playsInline: true, preload: 'auto', tabIndex: -1 });
     video.setAttribute('aria-hidden', 'true');
-    // A video that finishes loading after the pointer has left stays paused and hidden.
+    // A video that finishes loading after the card stopped being active stays paused and hidden.
     video.addEventListener('playing', () => {
-      if (hovering.current || video.parentElement !== mediaRef.current) video.classList.add('is-playing');
+      if (active.current || video.parentElement !== mediaRef.current) video.classList.add('is-playing');
       else video.pause();
     });
     mediaRef.current.append(video);
@@ -152,9 +153,28 @@ function ProjectCard({ project, eager, hoverPreview, onDwell }) {
     return video;
   };
 
+  // On a phone, the video plays while most of the card is on screen and pauses once it scrolls away,
+  // so only the videos in view load and play.
+  useEffect(() => {
+    if (motion !== 'autoplay' || !preview) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        active.current = entry.isIntersecting;
+        if (entry.isIntersecting) videoElement().play().catch(() => {});
+        else videoRef.current?.pause();
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(mediaRef.current);
+    return () => {
+      observer.disconnect();
+      videoRef.current?.pause();
+    };
+  }, [motion, preview]);
+
   const start = (event) => {
     if (!hoverPreview) return;
-    hovering.current = true;
+    active.current = true;
 
     const card = event.currentTarget;
     clearTimeout(dwell.current);
@@ -178,7 +198,8 @@ function ProjectCard({ project, eager, hoverPreview, onDwell }) {
   };
 
   const stop = () => {
-    hovering.current = false;
+    if (!hoverPreview) return;
+    active.current = false;
     clearTimeout(dwell.current);
     // Once the video has moved into the preview, the preview owns it.
     const video = videoRef.current;
