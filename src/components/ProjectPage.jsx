@@ -69,7 +69,7 @@ export default function ProjectPage({ project, onBack }) {
 
       <section className="project-section" aria-labelledby="more-title">
         <h2 id="more-title">In more words</h2>
-        <p className="project-overview">{tidy(project.overview)}</p>
+        {project.team && <p className="project-team">{tidy(project.team)}</p>}
 
         <section className="project-subsection" aria-labelledby="did-title">
           <h3 id="did-title">{project.builtHeading ?? 'What I did'}</h3>

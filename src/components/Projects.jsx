@@ -231,7 +231,7 @@ function ProjectCard({ project, eager, motion, onDwell }) {
 }
 
 // The card, grown to fill most of the screen over a blurred page: more than the card shows and
-// less than the project page, with the overview, the results and the links. It closes when the
+// less than the project page, with the plain summary, the results and the links. It closes when the
 // cursor leaves it, on Escape, on a click outside it, or when the visitor scrolls.
 function ProjectPreview({ project, video, aspect, onClose }) {
   const { demo, code, docs = [] } = project.links;
@@ -280,7 +280,7 @@ function ProjectPreview({ project, video, aspect, onClose }) {
           <div className="preview-intro">
             {project.context && <p className="preview-context">{tidy(project.context)}</p>}
             <h3 className="preview-title">{project.title}</h3>
-            {/* The links come right under the title, so they stay in view however long the overview is. */}
+            {/* The links come right under the title, so they stay in view however long the summary is. */}
             <div className="preview-links">
               <a className="btn btn-primary" href={href}>
                 Open project
@@ -305,7 +305,7 @@ function ProjectPreview({ project, video, aspect, onClose }) {
                 </a>
               ))}
             </div>
-            <p className="preview-overview">{tidy(project.overview)}</p>
+            <p className="preview-overview">{tidy(project.simple)}</p>
           </div>
           <div className="preview-details">
             {results.length > 0 && (

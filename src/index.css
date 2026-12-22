@@ -758,10 +758,9 @@ html.morph-live::view-transition-new(preview-media) {
   letter-spacing: -0.025em;
 }
 
-.project-overview {
+.project-team {
   max-width: 44em;
   color: var(--text-2);
-  font-size: 1.0625rem;
 }
 
 .project-tools {
