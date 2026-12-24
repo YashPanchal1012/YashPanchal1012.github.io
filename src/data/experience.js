@@ -16,11 +16,11 @@ export const experience = [
     logo: 'images/ece_umn.jpg',
     role: 'Depot Assistant',
     location: 'Minneapolis, MN',
-    period: 'Jan 2024 – Present',
+    period: 'Jan 2024 – Dec 2026',
     bullets: [
-      'Maintain and test lab instruments, including oscilloscopes, power supplies and multimeters, across ECE courses.',
+      'Maintained and tested lab instruments, including oscilloscopes, power supplies and multimeters, across ECE courses.',
       'Assembled 300+ lab kits, with component-level troubleshooting, PCB soldering and hardware repair.',
-      'Advise faculty and 100+ engineering students on part selection, embedded prototyping and inventory.',
+      'Advised faculty and 100+ engineering students on part selection, embedded prototyping and inventory.',
     ],
   },
   {
@@ -28,11 +28,11 @@ export const experience = [
     logo: 'images/cs_umn_logo.jpg',
     role: 'Undergraduate Teaching Assistant',
     location: 'Minneapolis, MN',
-    period: 'Sep 2024 – Present',
+    period: 'Sep 2024 – Dec 2026',
     bullets: [
-      'Lead weekly lab sections and exam reviews for 20+ students alongside faculty and graduate TAs, including ROS 2 robotics labs.',
-      'Hold weekly office hours, helping students debug algorithms and data structures assignments in C, C++ and Python.',
-      'Review code and grade coursework, with feedback on correctness and design.',
+      'Led weekly lab sections and exam reviews for 20+ students alongside faculty and graduate TAs, including ROS 2 robotics labs.',
+      'Held weekly office hours, helping students debug algorithms and data structures assignments in C, C++ and Python.',
+      'Reviewed code and graded coursework, with feedback on correctness and design.',
     ],
   },
   {

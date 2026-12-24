@@ -6,5 +6,5 @@ export const profile = {
   email: "yashpanchal1326@gmail.com",
   resume: "Documents/Panchal__Yashwardhan___Resume.pdf",
   github: "https://github.com/YashPanchal1012",
-  linkedin: "https://www.linkedin.com/in/yashwardhan-panchal-2829b8282/",
+  linkedin: "https://www.linkedin.com/in/yashwardhan-panchal",
 };
